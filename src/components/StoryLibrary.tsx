@@ -139,7 +139,8 @@ function greetingFor(lang: string): string {
   const h = new Date().getHours()
   if (h >= 5 && h < 11) return lang === 'en' ? 'Good morning, little dreamer' : 'Guten Morgen, kleiner Träumer'
   if (h >= 11 && h < 18) return lang === 'en' ? "So glad you're here" : 'Schön, dass du da bist'
-  return lang === 'en' ? 'Good night, little dreamer' : 'Gute Nacht, kleiner Träumer'
+  if (h >= 18 && h < 21) return lang === 'en' ? 'Good evening, little dreamer' : 'Guten Abend, kleiner Träumer'
+  return lang === 'en' ? 'Sweet dreams, little dreamer' : 'Süße Träume, kleiner Träumer'
 }
 
 function coverSrc(path: string, mobile: boolean): string {
@@ -371,7 +372,7 @@ function Featured({ story, title, teaser, t, mobile, lang, dim, onSelect, onCont
             className="rounded-full px-2 py-1 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5b942]"
             style={{ fontFamily: LORA, fontStyle: 'italic', fontSize: 13.5, color: t.subLabel }}
           >
-            {lang === 'en' ? 'Show me another story' : 'Zeig mir eine andere Geschichte'}
+            {lang === 'en' ? 'Maybe a different story?' : 'Lieber eine andere Geschichte?'}
           </button>
         </div>
       </div>
@@ -518,7 +519,7 @@ export default function StoryLibrary({ stories, onSelectStory }: StoryLibraryPro
       stories: s.ids.map((id) => byId.get(id)).filter((x): x is Story => !!x && !used.has(x.id)),
     }))
     const leftover = stories.filter((s) => !listed.has(s.id) && !used.has(s.id))
-    if (leftover.length) out.push({ key: 'more', label: language === 'en' ? 'More Stories' : 'Mehr Geschichten', stories: leftover })
+    if (leftover.length) out.push({ key: 'more', label: language === 'en' ? 'More Stories' : 'Noch mehr Geschichten', stories: leftover })
     return out.filter((b) => b.stories.length > 0)
   }, [stories, byId, featured, keepStory, language])
 
