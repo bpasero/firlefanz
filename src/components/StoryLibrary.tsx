@@ -50,7 +50,7 @@ const SHELVES: { key: string; de: string; en: string; ids: string[] }[] = [
   },
   {
     key: 'magic', de: 'Zauber & Wunder', en: 'Magic & Wonder',
-    ids: ['der-funkelring', 'goldi-im-labyrinth', 'das-museum-der-lebendigen-statuen', 'der-schachmeister', 'die-stadt-der-vergessenen-spielzeuge', 'der-postbote-des-windes', 'das-rockfestival'],
+    ids: ['der-funkelring', 'goldi-im-labyrinth', 'das-museum-der-lebendigen-statuen', 'der-schachmeister', 'die-stadt-der-vergessenen-spielzeuge', 'der-postbote-des-windes', 'das-rockfestival', 'das-klavier'],
   },
 ]
 
