@@ -37,70 +37,32 @@ The app presents pre-generated illustrated stories in a kids' book format, compl
 
 Every story goes through a multi-stage pipeline from idea to finished interactive book:
 
+```mermaid
+flowchart TD
+    write["<b>1. Write story</b><br/>German text in story.json<br/>(title, teaser, pages)"]
+    translate["<b>2. Translate</b><br/>GPT-4o-mini → English<br/>(or any target language)"]
+    images["<b>3. Generate images</b><br/>OpenAI gpt-image-2, 1536×1024<br/>→ cover.png + page-N.png"]
+    watermark["<b>4. Watermark</b><br/>EXIF + LSB steganography (Sharp)"]
+    compress["<b>5. Compress for mobile</b><br/>Sharp → WebP, max 800px, quality 82<br/>→ page-N-mobile.webp"]
+    pdf["<b>6. Generate PDF</b><br/>PDFKit, text + images<br/>→ book.pdf"]
+    audio["<b>7. Generate audio</b><br/>Gemini 3.1 Flash TTS, voice Algieba<br/>one call per page, PCM → ffmpeg → MP3<br/>→ audio-lang-page-N.mp3"]
+    music["<b>8. Generate music</b><br/>Google Lyria 3 Clip, ~30s loop<br/>→ music.mp3"]
+    publish["<b>9. Publish</b><br/>Add story ID to App.tsx<br/>Push to main → GitHub Pages"]
+
+    write --> translate
+    write --> images
+    write --> music
+    images --> watermark
+    watermark --> compress
+    watermark --> pdf
+    translate --> audio
+    compress --> publish
+    pdf --> publish
+    audio --> publish
+    music --> publish
 ```
-                        ┌─────────────────────────────────────┐
-                        │          1. WRITE STORY             │
-                        │   German text in story.json         │
-                        │   (title, teaser, pages)            │
-                        └──────────────┬──────────────────────┘
-                                       │
-                        ┌──────────────▼──────────────────────┐
-                        │         2. TRANSLATE                │
-                        │   GPT-4o-mini translates to EN      │
-                        │   (or any target language)           │
-                        │   → translations.en in story.json   │
-                        └──────────────┬──────────────────────┘
-                                       │
-                        ┌──────────────▼──────────────────────┐
-                        │      3. GENERATE IMAGES             │
-                        │   OpenAI gpt-image-2                │
-                        │   1536×1024, high quality            │
-                        │   → cover.png + page-N.png          │
-                        └──────────────┬──────────────────────┘
-                                       │
-                        ┌──────────────▼──────────────────────┐
-                        │       4. WATERMARK                  │
-                        │   EXIF metadata + LSB               │
-                        │   steganography (Sharp)             │
-                        │   → invisible copyright protection  │
-                        └──────────────┬──────────────────────┘
-                                       │
-                        ┌──────────────▼──────────────────────┐
-                        │     5. COMPRESS FOR MOBILE          │
-                        │   Sharp → WebP, max 800px wide      │
-                        │   quality 82 (~30-55 KB vs ~3.8 MB) │
-                        │   → page-N-mobile.webp              │
-                        └──────────────┬──────────────────────┘
-                                       │
-                        ┌──────────────▼──────────────────────┐
-                        │       6. GENERATE PDF               │
-                        │   PDFKit assembles text + images    │
-                        │   into a printable book             │
-                        │   → book.pdf                        │
-                        └──────────────┬──────────────────────┘
-                                       │
-                        ┌──────────────▼──────────────────────┐
-                        │      7. GENERATE AUDIO              │
-                        │   Each page → Gemini 3.1 Flash TTS  │
-                        │   (voice Algieba, via OpenRouter)   │
-                        │   per-page synthesis = page-turn    │
-                        │   sync; PCM → ffmpeg → MP3          │
-                        │   → audio-<lang>-page-N.mp3         │
-                        └──────────────┬──────────────────────┘
-                                       │
-                        ┌──────────────▼──────────────────────┐
-                        │      8. GENERATE MUSIC              │
-                        │   Google Lyria 3 Clip (OpenRouter)  │
-                        │   ~30s looping instrumental bed     │
-                        │   → music.mp3 (sets story.json)     │
-                        └──────────────┬──────────────────────┘
-                                       │
-                        ┌──────────────▼──────────────────────┐
-                        │        9. PUBLISH                   │
-                        │   Add story ID to App.tsx           │
-                        │   Push to main → GitHub Pages       │
-                        └─────────────────────────────────────┘
-```
+
+Arrows show what each step depends on; the numbers are the usual order to run them in.
 
 | Step | Tool | What it does |
 |------|------|-------------|
