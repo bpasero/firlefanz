@@ -135,6 +135,18 @@ html, body {
   to { transform: scaleX(1); }
 }
 
+/* Christmas: snowflakes sinking slowly past the window (--rest = resting height) */
+@keyframes xmSnow {
+  from { transform: translate(0, calc(-6vh - var(--rest))); }
+  to { transform: translate(var(--drift), calc(106vh - var(--rest))); }
+}
+
+/* Christmas: garland lights glowing up and down like candles */
+@keyframes xmTwinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.5; }
+}
+
 /* Day/night background crossfade — "dusk falling" when the night toggle flips */
 .nl-bgfade { transition: opacity 600ms ease; }
 

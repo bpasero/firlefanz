@@ -7,6 +7,8 @@ import { localizeStory } from '../types/story'
 import { useNightMode } from '../context/NightModeContext'
 import { useLanguage } from '../context/LanguageContext'
 import { useMobileImages, getMobileSrc } from '../hooks/useMobileImages'
+import { Snow } from './Christmas'
+import { isChristmasSeason } from '../lib/christmas'
 import NightModeToggle from './NightModeToggle'
 import LanguageToggle from './LanguageToggle'
 import NarrationToggle from './NarrationToggle'
@@ -188,6 +190,7 @@ export default function StoryReader({ story, initialPage = 0, onBack, onPageChan
   const turnPageRef = useRef<((dir: 'forward' | 'back') => void) | null>(null)
   const isLastRef = useRef(false)
   const { nightMode } = useNightMode()
+  const [xmas] = useState(() => isChristmasSeason())
   const { language } = useLanguage()
   const mobileImages = useMobileImages()
   const isLandscapeMobile = useIsLandscapeMobile()
@@ -411,9 +414,13 @@ export default function StoryReader({ story, initialPage = 0, onBack, onPageChan
     <div
       className={`fixed inset-0 flex flex-col items-center overflow-hidden ${isLandscapeMobile ? 'px-2 py-0.5' : 'px-1.5 py-1 sm:p-4'}`}
       style={{
-        background: nightMode
-          ? 'linear-gradient(170deg, #1e1810 0%, #1a1410 40%, #14100c 100%)'
-          : 'linear-gradient(170deg, #f5e1be 0%, #edd3a4 40%, #dfc08a 100%)',
+        background: xmas
+          ? nightMode
+            ? 'linear-gradient(170deg, #22301f 0%, #16241b 40%, #0b1510 100%)'
+            : 'linear-gradient(170deg, #f5e8cd 0%, #dbe0cb 40%, #b9ccbd 100%)'
+          : nightMode
+            ? 'linear-gradient(170deg, #1e1810 0%, #1a1410 40%, #14100c 100%)'
+            : 'linear-gradient(170deg, #f5e1be 0%, #edd3a4 40%, #dfc08a 100%)',
       }}
     >
       {/* Soft floating shapes */}
@@ -435,6 +442,8 @@ export default function StoryReader({ story, initialPage = 0, onBack, onPageChan
         <div className={`absolute top-12 left-1/4 text-xl hidden sm:block ${nightMode ? 'text-yellow-200/40' : 'text-amber-400/30'}`}>&#10022;</div>
         <div className={`absolute bottom-20 right-1/4 text-lg hidden sm:block ${nightMode ? 'text-yellow-100/35' : 'text-amber-300/25'}`}>&#10022;</div>
       </div>
+
+      {xmas && <Snow />}
 
       {/* Header */}
       <div className={`w-full max-w-5xl md:max-w-[90vw] flex items-center justify-between relative z-20 gap-2 ${isLandscapeMobile ? 'mb-0.5' : 'mb-1 sm:mb-5'}`}>

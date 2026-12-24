@@ -9,8 +9,10 @@ import { useLanguage } from '../context/LanguageContext'
 import { useMobileImages, getMobileSrc } from '../hooks/useMobileImages'
 import { readLastRead, clearLastRead, type LastRead } from '../lib/lastRead'
 import { storyPath } from '../lib/routes'
+import { christmasGreeting, isChristmasSeason } from '../lib/christmas'
 import NightModeToggle from './NightModeToggle'
 import LanguageToggle from './LanguageToggle'
+import { Garland, SantaHat, Snow, SnowCap } from './Christmas'
 import StoryContextMenu, { type ContextMenuState } from './StoryContextMenu'
 
 const base = import.meta.env.BASE_URL
@@ -118,6 +120,29 @@ const NIGHT: typeof DAY = {
 
 type Theme = typeof DAY
 
+// Christmas season: a snowy morning by day, a candlelit fir-green room by night.
+const XMAS_DAY: Theme = {
+  ...DAY,
+  pageBg: 'linear-gradient(165deg, #f8ecd4 0%, #dfe3d0 40%, #b9ccbd 100%)',
+  textPrimary: '#5a2a20',
+  subLabel: '#6f5a3c',
+  meta: '#75603f',
+  pillBg: '#b23a30',
+  pillText: '#fff6e4',
+  pillBorder: 'rgba(255,240,214,0.5)',
+  vignette: 'inset 0 -120px 130px -60px rgba(30,64,46,0.22)',
+}
+
+const XMAS_NIGHT: Theme = {
+  ...NIGHT,
+  pageBg: 'radial-gradient(125% 95% at 16% 8%, #29392a 0%, #16271d 42%, #0b1510 100%)',
+  mat: '#23291e',
+  surface: 'rgba(22,34,25,0.7)',
+  pillBg: 'rgba(122,36,31,0.94)',
+  pillText: '#ffe3b5',
+  vignette: 'inset 0 -140px 140px -70px rgba(3,8,5,0.6)',
+}
+
 // ---- pure helpers -----------------------------------------------------------
 
 /** Stable per-id tilt so the wall looks hand-hung, not gridded. SSR-safe. */
@@ -136,6 +161,8 @@ function dayOfYear(d: Date): number {
 }
 
 function greetingFor(lang: string): string {
+  const festive = christmasGreeting(lang)
+  if (festive) return festive
   const h = new Date().getHours()
   if (h >= 5 && h < 11) return lang === 'en' ? 'Good morning, little dreamer' : 'Guten Morgen, kleiner Träumer'
   if (h >= 11 && h < 18) return lang === 'en' ? "So glad you're here" : 'Schön, dass du da bist'
@@ -281,13 +308,16 @@ function Frame({ story, title, t, mobile, delayMs, glowKey, eager, lang, onSelec
 
 // ---- wooden shelf ledge ------------------------------------------------------
 
-function Ledge({ t }: { t: Theme }) {
+function Ledge({ t, xmas, nightMode }: { t: Theme; xmas: boolean; nightMode: boolean }) {
   return (
-    <div
-      aria-hidden
-      className="mt-1.5 h-3 rounded-b-md sm:h-3.5"
-      style={{ background: t.ledge, boxShadow: `0 2px 0 ${t.ledgeLip}, 0 9px 16px -6px rgba(40,20,4,0.4)` }}
-    />
+    <div aria-hidden className="relative mt-1.5">
+      <div
+        className="h-3 rounded-b-md sm:h-3.5"
+        style={{ background: t.ledge, boxShadow: `0 2px 0 ${t.ledgeLip}, 0 9px 16px -6px rgba(40,20,4,0.4)` }}
+      />
+      {xmas && <SnowCap nightMode={nightMode} />}
+      {xmas && <Garland className="absolute inset-x-0 top-2.5" />}
+    </div>
   )
 }
 
@@ -469,7 +499,11 @@ export default function StoryLibrary({ stories, onSelectStory }: StoryLibraryPro
   const [shimmer, setShimmer] = useState(false)
   const pendingPick = useRef<Story | null>(null)
 
-  const t = nightMode ? NIGHT : DAY
+  const [xmas] = useState(() => isChristmasSeason())
+  const day = xmas ? XMAS_DAY : DAY
+  const night = xmas ? XMAS_NIGHT : NIGHT
+  const t = nightMode ? night : day
+  const locketSize = mobile ? 76 : 96
 
   // "Lights coming on" cascade: re-run when the user switches INTO night mode.
   const [revealKey, setRevealKey] = useState(0)
@@ -572,15 +606,15 @@ export default function StoryLibrary({ stories, onSelectStory }: StoryLibraryPro
   return (
     <div className="relative min-h-screen overflow-hidden" style={{ background: nightMode ? '#150f0a' : '#efce93' }}>
       {/* crossfading day/night backgrounds — the "dusk falling" toggle moment */}
-      <div aria-hidden className="nl-bgfade pointer-events-none absolute inset-0" style={{ background: DAY.pageBg, opacity: nightMode ? 0 : 1 }} />
-      <div aria-hidden className="nl-bgfade pointer-events-none absolute inset-0" style={{ background: NIGHT.pageBg, opacity: nightMode ? 1 : 0 }} />
+      <div aria-hidden className="nl-bgfade pointer-events-none absolute inset-0" style={{ background: day.pageBg, opacity: nightMode ? 0 : 1 }} />
+      <div aria-hidden className="nl-bgfade pointer-events-none absolute inset-0" style={{ background: night.pageBg, opacity: nightMode ? 1 : 0 }} />
       {/* ambient layers */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
           className="nl-anim absolute"
           style={{ top: -200, left: -200, width: 560, height: 560, background: t.nightlight, animation: 'nlFlicker 9s ease-in-out infinite' }}
         />
-        <Motes />
+        {!xmas && <Motes />}
         <div
           className="absolute inset-0"
           style={{
@@ -593,14 +627,18 @@ export default function StoryLibrary({ stories, onSelectStory }: StoryLibraryPro
         <div className="absolute inset-0" style={{ boxShadow: t.vignette }} />
       </div>
 
+      {/* seasonal: snowfall and a lit fir garland along the top edge */}
+      {xmas && <Snow />}
+      {xmas && <Garland count={16} className="absolute inset-x-0 -top-1 z-20" />}
+
       {/* controls */}
-      <div className="absolute right-4 top-4 z-30 flex gap-1.5">
+      <div className={`absolute right-4 z-30 ${xmas ? 'top-12' : 'top-4'} flex gap-1.5`}>
         <LanguageToggle />
         <NightModeToggle />
       </div>
 
       {/* content column */}
-      <div className="relative z-10 mx-auto w-full max-w-[1200px] px-4 pb-8 pt-9 sm:px-6 sm:pt-12">
+      <div className={`relative z-10 mx-auto w-full max-w-[1200px] px-4 pb-8 sm:px-6 ${xmas ? 'pt-20 sm:pt-22' : 'pt-9 sm:pt-12'}`}>
         {/* header nook */}
         <header className="nl-anim flex items-center gap-4 pr-24 sm:gap-5" style={{ animation: 'nlGreetingIn 700ms ease-out both' }}>
           <div className="relative shrink-0">
@@ -610,7 +648,7 @@ export default function StoryLibrary({ stories, onSelectStory }: StoryLibraryPro
             />
             <div
               className="nl-anim relative overflow-hidden rounded-full"
-              style={{ width: mobile ? 76 : 96, height: mobile ? 76 : 96, boxShadow: t.mascotRing, animation: 'nlBreath 6s ease-in-out infinite' }}
+              style={{ width: locketSize, height: locketSize, boxShadow: t.mascotRing, animation: 'nlBreath 6s ease-in-out infinite' }}
             >
               <img
                 src={mascotSrc}
@@ -625,6 +663,7 @@ export default function StoryLibrary({ stories, onSelectStory }: StoryLibraryPro
                 }}
               />
             </div>
+            {xmas && <SantaHat size={locketSize} />}
           </div>
           <div className="min-w-0">
             <h1 style={{ fontFamily: FREDOKA, fontWeight: 600, fontSize: 'clamp(21px, 5.2vw, 30px)', lineHeight: 1.12, color: t.textPrimary }}>
@@ -645,7 +684,7 @@ export default function StoryLibrary({ stories, onSelectStory }: StoryLibraryPro
             className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium shadow-sm transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f5b942] active:scale-95"
             style={{ fontFamily: FREDOKA, fontWeight: 500, background: t.pillBg, color: t.pillText, border: `1px solid ${t.pillBorder}` }}
           >
-            <span aria-hidden>🌙</span>
+            <span aria-hidden>{xmas ? '🎁' : '🌙'}</span>
             {language === 'en' ? 'Surprise me' : 'Überrasch mich'}
           </button>
         </div>
@@ -707,7 +746,7 @@ export default function StoryLibrary({ stories, onSelectStory }: StoryLibraryPro
                 />
               ))}
             </div>
-            <Ledge t={t} />
+            <Ledge t={t} xmas={xmas} nightMode={nightMode} />
           </section>
         ))}
 
