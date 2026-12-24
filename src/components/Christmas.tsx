@@ -110,8 +110,15 @@ export function SantaHat({ size }: { size: number }) {
     <svg
       aria-hidden
       viewBox="0 0 100 80"
-      className="pointer-events-none absolute"
-      style={{ width: size * 0.8, left: size * -0.13, top: size * -0.34, transform: 'rotate(-20deg)' }}
+      className="nl-anim pointer-events-none absolute"
+      style={{
+        width: size * 0.8,
+        left: size * -0.13,
+        top: size * -0.34,
+        transform: 'rotate(-20deg)',
+        transformOrigin: '50% 85%',
+        animation: 'xmHatWiggle 3.2s ease-in-out infinite',
+      }}
     >
       <path d="M16 60C20 30 42 8 66 10c16 2 24 16 25 32-8-10-14-13-18-11 6 9 9 19 10 29z" fill="#c23b32" />
       <path d="M73 31c-6-6-14-8-22-6 10 2 17 10 21 35h11c-1-10-4-20-10-29z" fill="#9c2b26" />

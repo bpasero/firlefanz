@@ -141,6 +141,24 @@ html, body {
   to { transform: translate(var(--drift), calc(106vh - var(--rest))); }
 }
 
+/* Christmas: Firlefanz dances in his Santa hat — sway left, hop, sway right, hop */
+@keyframes xmDance {
+  0%, 50%, 100% { transform: translate(0, 0) rotate(0deg); }
+  12% { transform: translate(-4px, -5px) rotate(-8deg); }
+  25% { transform: translate(-5px, 0) rotate(-10deg); }
+  37% { transform: translate(-1px, -6px) rotate(-2deg); }
+  62% { transform: translate(4px, -5px) rotate(8deg); }
+  75% { transform: translate(5px, 0) rotate(10deg); }
+  87% { transform: translate(1px, -6px) rotate(2deg); }
+}
+
+/* The hat trails a little behind the dance (rests at its usual -20deg tilt) */
+@keyframes xmHatWiggle {
+  0%, 50%, 100% { transform: rotate(-20deg); }
+  30% { transform: rotate(-15deg); }
+  80% { transform: rotate(-25deg); }
+}
+
 /* Christmas: garland lights glowing up and down like candles */
 @keyframes xmTwinkle {
   0%, 100% { opacity: 0.2; }

@@ -503,7 +503,8 @@ export default function StoryLibrary({ stories, onSelectStory }: StoryLibraryPro
   const day = xmas ? XMAS_DAY : DAY
   const night = xmas ? XMAS_NIGHT : NIGHT
   const t = nightMode ? night : day
-  const locketSize = mobile ? 76 : 96
+  // Bigger in the Christmas season, when Firlefanz dances in his Santa hat.
+  const locketSize = xmas ? (mobile ? 112 : 168) : mobile ? 76 : 96
 
   // "Lights coming on" cascade: re-run when the user switches INTO night mode.
   const [revealKey, setRevealKey] = useState(0)
@@ -638,10 +639,13 @@ export default function StoryLibrary({ stories, onSelectStory }: StoryLibraryPro
       </div>
 
       {/* content column */}
-      <div className={`relative z-10 mx-auto w-full max-w-[1200px] px-4 pb-8 sm:px-6 ${xmas ? 'pt-20 sm:pt-22' : 'pt-9 sm:pt-12'}`}>
+      <div className={`relative z-10 mx-auto w-full max-w-[1200px] px-4 pb-8 sm:px-6 ${xmas ? 'pt-24 sm:pt-28' : 'pt-9 sm:pt-12'}`}>
         {/* header nook */}
-        <header className="nl-anim flex items-center gap-4 pr-24 sm:gap-5" style={{ animation: 'nlGreetingIn 700ms ease-out both' }}>
-          <div className="relative shrink-0">
+        <header className={`nl-anim flex items-center gap-4 ${xmas ? 'sm:gap-7 sm:pr-24' : 'pr-24 sm:gap-5'}`} style={{ animation: 'nlGreetingIn 700ms ease-out both' }}>
+          <div
+            className="nl-anim relative shrink-0"
+            style={xmas ? { transformOrigin: '50% 90%', animation: 'xmDance 3.2s ease-in-out infinite' } : undefined}
+          >
             <div
               className="nl-anim absolute -inset-3 rounded-full"
               style={{ background: t.nightlight, animation: 'nlFlicker 9s ease-in-out infinite' }}
